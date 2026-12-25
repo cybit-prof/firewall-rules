@@ -1,0 +1,425 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<!--
+Firewall rules practice created by Stan Pieklo and Claude AI Sonet 5.5 on 12/13/26
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firewall Rules Practice</title>
+<meta name="claude:search" content="An interactive firewall trainer. Read a short primer, drill on deciding whether a packet is allowed or blocked by a rule list, then build your own rule sets in ten scored levels. A zone diagram shows an edge firewall with Internet, DMZ, LAN and DATA zones and traces each packet's path. Similar to a cybersecurity quiz or puzzle game.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--surf:#fff;--ink:#14213d;--mute:#5a6785;--line:#c9d1e2;--blue:#2748c4;--ok:#1b7f55;--okbg:#dff3e9;--no:#b93a28;--nobg:#fbe3df;--hl:#fff3c4;--zi:#b93a28;--zd:#b8860b;--zl:#2748c4;--zs:#6b46c1;--brick:#c4673f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a33;--surf:#18254a;--ink:#e8edfb;--mute:#9aa8cc;--line:#2d3d6b;--blue:#8fa8ff;--ok:#5fd6a0;--okbg:#14382d;--no:#ff8c7a;--nobg:#42211f;--hl:#4a4320;--zi:#ff8c7a;--zd:#f2c14e;--zl:#8fa8ff;--zs:#b79cff}}
+:root[data-theme="dark"]{--bg:#101a33;--surf:#18254a;--ink:#e8edfb;--mute:#9aa8cc;--line:#2d3d6b;--blue:#8fa8ff;--ok:#5fd6a0;--okbg:#14382d;--no:#ff8c7a;--nobg:#42211f;--hl:#4a4320;--zi:#ff8c7a;--zd:#f2c14e;--zl:#8fa8ff;--zs:#b79cff}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.82;z-index:-1}
+main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin:8px 0 6px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.35rem;margin:0 0 8px;font-weight:600}
+p{margin:0 0 10px}
+.sub{color:var(--mute);max-width:56ch}
+.band{background:#14213d;color:#fff;padding:14px 16px 22px;border-bottom:1px solid rgba(255,255,255,.18)}
+.band-in{max-width:900px;margin:0 auto}
+.band h1{color:#fff;margin-top:4px}
+.band .sub{color:#c9d1e2;margin:0}
+.band .btn{background:transparent;color:#fff;border-color:#fff}
+.band .btn:hover{background:#fff;color:#14213d}
+.band .btn:focus-visible{outline-color:#fff}
+nav{display:flex;gap:6px;margin:18px 0;border-bottom:2px solid var(--ink)}
+nav button{font:inherit;font-weight:600;background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--mute);border-radius:6px 6px 0 0}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel{background:var(--surf);border:1.5px solid var(--ink);border-radius:4px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.85rem}
+td{font-family:"JetBrains Mono",monospace;font-size:.84rem}
+tr.hit td{background:var(--hl)}
+.allow{color:var(--ok);font-weight:600}.deny{color:var(--no);font-weight:600}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--ink);background:var(--surf);color:var(--ink);padding:10px 20px;border-radius:4px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#brules.locked button{display:none}
+.btn.a{border-color:var(--ok);color:var(--ok)}.btn.d{border-color:var(--no);color:var(--no)}
+.btn.a:hover{background:var(--ok);color:var(--surf)}.btn.d:hover{background:var(--no);color:var(--surf)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:18px;color:var(--mute);font-size:.9rem;margin-bottom:12px}
+.stats b{color:var(--ink)}
+.gate{display:flex;align-items:center;gap:0;margin:14px 0;min-height:84px}
+.pkt{font-family:"JetBrains Mono",monospace;font-size:.88rem;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:4px;animation:slide .45s ease-out}
+.wall{flex:0 0 14px;align-self:stretch;margin:0 14px;background:repeating-linear-gradient(0deg,var(--no) 0 10px,var(--surf) 10px 14px);border:1.5px solid var(--ink)}
+.stamp{margin-left:auto;font-weight:800;font-size:1.4rem;padding:6px 14px;border:3px solid;border-radius:4px;transform:rotate(-4deg)}
+.stamp.allow{background:var(--okbg)}.stamp.deny{background:var(--nobg)}
+@keyframes slide{from{transform:translateX(-40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pkt{animation:none}}
+.fb{padding:10px 12px;border-left:5px solid;margin:10px 0;border-radius:2px}
+.fb.good{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--nobg);border-color:var(--no)}
+select{font:inherit;font-family:"JetBrains Mono",monospace;font-size:.82rem;padding:7px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surf);color:var(--ink);max-width:100%}
+.lv{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.lv button{min-width:44px;padding:8px 12px}
+.lv button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.mini{padding:3px 8px;font-size:.8rem}
+.tag{font-size:.8rem;color:var(--mute)}
+.hide{display:none}
+.topo{overflow-x:auto}
+.topo svg{width:100%;min-width:700px;height:auto;display:block;margin:6px 0}
+.topo text{fill:var(--ink);font-family:"JetBrains Mono",monospace}
+.lnk{font:inherit;font-family:"JetBrains Mono",monospace;font-size:.82rem;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:0;text-decoration:underline dotted}
+.score{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 18px}
+.big{font-size:1.9rem;font-weight:800;line-height:1.1}
+.lv button small{display:block;font-weight:400;font-size:.7rem}
+.modal{position:fixed;inset:0;background:rgba(10,16,35,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.hide{display:none}
+.modal .box{background:var(--surf);border:2px solid var(--no);border-radius:6px;padding:22px;max-width:420px}
+</style>
+</head>
+<body>
+<header class="band"><div class="band-in">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Firewall Rules Practice</h1><div class="row" style="margin-top:10px"><button class="btn" id="theme">☀ Light</button><a class="btn" id="home" href="https://cybit-prof.github.io" target="_blank" rel="noopener" style="text-decoration:none">⌂ Home</a></div></div>
+<p class="sub">A firewall is a security guard with a list. The guard checks who is trying to get in or out and only lets approved traffic pass based on strict rules. Learn how the list works, drill on reading it, then write your own.</p>
+</div></header>
+<main>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="learn">Learn</button>
+<button role="tab" aria-selected="false" data-t="drill">Drill</button>
+<button role="tab" aria-selected="false" data-t="build">Build</button>
+</nav>
+
+<section id="learn">
+<div class="panel"><h2>What a firewall decides</h2>
+<p>Every packet crossing the firewall has a source address, a destination address (which machine it is trying to reach), a protocol (TCP, UDP or ICMP) and usually a destination port. The firewall compares those facts to a list of rules and either allows the packet or denies it.</p>
+<div class="scroll"><table><tr><th>#</th><th>Action</th><th>Protocol</th><th>Source</th><th>Destination</th><th>Port</th></tr>
+<tr><td>1</td><td class="allow">ALLOW</td><td>tcp</td><td>any</td><td>172.16.10.10</td><td>443</td></tr>
+<tr><td>2</td><td class="allow">ALLOW</td><td>tcp</td><td>10.10.0.50</td><td>10.20.0.0/24</td><td>22</td></tr>
+<tr><td>3</td><td class="deny">DENY</td><td>any</td><td>any</td><td>any</td><td>any</td></tr></table></div>
+<p style="margin-top:10px">Read it as: anyone may reach the web server on HTTPS, only the Admin PC may use SSH into the DATA zone, and everything else is blocked.</p></div>
+<div class="grid">
+<div class="panel"><h2>First match wins</h2><p>Rules are checked from top to bottom. The first rule that fits decides the packet, and the rest are never read. Order is part of the rule.</p></div>
+<div class="panel"><h2>Default deny</h2><p>If nothing matches, the packet is blocked. Allow only what you need and let everything else fall through. This is the safest starting point.</p></div>
+<div class="panel"><h2>Least privilege</h2><p>Open the narrowest door: a specific port, from a specific source, to a specific destination. Allowing SSH from the whole internet is far riskier than allowing it from one admin PC.</p></div>
+<div class="panel" style="grid-column:1/-1"><h2>Zones</h2><p>A zone is a group of machines with the same level of trust, and each zone plugs into its own firewall interface. The edge firewall here has four interfaces but only three kinds of zone. The three main ones are the <b>untrusted (public)</b> zone, the <b>semi-trusted DMZ</b> and the <b>trusted (private)</b> zone. Rules judge traffic by which zone it comes from and which zone it is going to.</p>
+<div class="grid" style="margin-bottom:12px">
+<div style="border-left:4px solid var(--zi);padding-left:12px"><b>Untrusted (public)</b><p class="tag" style="margin:0 0 6px">Internet</p><p>Anyone can be here, including attackers, so nothing is trusted by default. Traffic from this zone is blocked unless a rule allows it, and it should almost never be allowed to reach the inside directly.</p></div>
+<div style="border-left:4px solid var(--zd);padding-left:12px"><b>Semi-trusted (DMZ)</b><p class="tag" style="margin:0 0 6px">DMZ or screened subnet</p><p>Holds servers that must be reachable from the Internet, such as the web server and mail relay. Because they are exposed, assume one could be compromised. The DMZ gets limited access in both directions: public traffic in, and only the few connections it needs toward the inside.</p></div>
+<div style="border-left:4px solid var(--zl);padding-left:12px"><b>Trusted (private)</b><p class="tag" style="margin:0 0 6px">LAN and DATA</p><p>Staff PCs, databases and file servers. This is what the firewall protects, so it is never directly reachable from the Internet. DATA is the most sensitive, so even the LAN gets only the access it needs.</p></div>
+</div>
+<p><b>Typical direction rules:</b> Internet to DMZ, only the specific services you publish. Internet to trusted, denied. Trusted to DMZ, allowed as needed to use and manage the servers. DMZ to trusted, tightly limited, for example the web server reaching the database on one port only.</p></div>
+<div class="panel"><h2>Common ports</h2><p class="mono">20 FTP data (tcp)<br>21 FTP control (tcp)<br>22 SSH (tcp)<br>23 Telnet (tcp)<br>25 SMTP (tcp)<br>53 DNS (udp, also tcp)<br>80 HTTP (tcp)<br>143 IMAP (tcp)<br>443 HTTPS (tcp)<br>445 SMB (tcp)<br>3306 MySQL (tcp)<br>3389 Remote Desktop (tcp)<br>8080 HTTP alternate (tcp)</p></div>
+<div class="panel"><h2>CIDR ranges</h2><p><code>10.10.0.0/24</code> means every address from 10.10.0.0 to 10.10.0.255. A smaller trailing number covers a larger range.</p></div>
+<div class="panel"><h2>Source vs destination</h2><p>The source is who sent the packet. The destination is the machine it is aimed at. A rule that allows HTTPS to <i>any</i> destination opens every server, not just the web server. Name the destination to keep other machines closed.</p></div>
+<div class="panel"><h2>Stateless filtering</h2><p>A stateless firewall judges every packet on its own, with no memory of what came before. It checks the source, destination, protocol and port against the rules each time.</p><p>It is fast and simple, but replies are just more packets. If you allow a PC to reach a web server on port 443, you also need a rule to let the server's replies back in. Miss that rule and the connection breaks, and the extra rules you add leave more doors open. Basic router access lists work this way.</p></div>
+<div class="panel"><h2>Stateful filtering</h2><p>A stateful firewall keeps a table of active connections. Your rules decide whether a new connection may start. Once it is allowed, the replies that belong to it are let through automatically, and packets that only pretend to be replies are dropped.</p><p>This needs less rule writing and is safer, at the cost of some memory to track connections. Most modern firewalls, including the Edge firewall in the diagram, are stateful.</p></div>
+<div class="panel"><h2>Shadowed rules</h2><p>A rule below a broader rule that already matches never fires. If a deny sits under a matching allow, it does nothing. Put specific rules first.</p></div>
+</div>
+</section>
+
+<section id="drill" class="hide">
+<div class="panel">
+<h2>Topology used</h2>
+<p>Drill uses one <b>edge firewall</b> in a star (hub-and-spoke) layout, a design often called a multi-homed firewall with a screened subnet. The firewall has one interface per zone: the Internet, the DMZ, the LAN and DATA. Every packet that moves between zones has to cross the firewall, so one rule list decides all of it. Until you answer, only the network is shown. After you answer, the diagram traces that packet's path.</p>
+<div id="dtopo" class="topo"></div>
+<div class="stats"><span>Round <b id="dn">1</b>/8</span><span>Score <b id="ds">0</b></span><span>Streak <b id="dk">0</b></span><button class="btn d mini" id="dreset" style="margin-left:auto">Reset</button></div>
+<p class="tag">Rule list for traffic crossing the edge firewall, default deny.</p>
+<div class="scroll"><table id="drules"></table></div>
+<div class="gate"><div class="pkt" id="dpkt"></div><div class="wall"></div><div id="dstamp"></div></div>
+<div class="row" id="dbtns"><button class="btn a" data-a="allow">Allow</button><button class="btn d" data-a="deny">Deny</button></div>
+<div id="dfb"></div>
+<div id="dend" class="hide"></div>
+</div>
+</section>
+
+<section id="build" class="hide">
+<div class="panel score"><div><span class="tag">Total score</span><div class="big" id="tot">0</div></div><div id="rank" class="mono"></div><button class="btn d" id="reset">Reset progress</button></div>
+<div class="lv" id="lvs"></div>
+<div class="panel"><h2>How to play</h2>
+<ol style="margin:0;padding-left:1.3rem"><li>Read the goal for the level.</li><li>Add your rules with the dropdowns, then use the arrows to put them in the right order. Specific rules go before broad ones.</li><li>Click <b>Run test</b> and check every test packet. Use the topology to see where each one goes.</li><li>You get two chances per level. If you clear it, move on. If both runs fail, the level locks and the correct rules are shown so you can learn from them.</li></ol></div>
+<div class="panel">
+<h2 id="ltitle"></h2>
+<p id="lbrief"></p>
+<p class="tag">Rules run top to bottom. Anything unmatched is denied. Rules use internal addresses.</p>
+<div class="scroll"><table id="brules"></table></div>
+<div class="row" style="margin-top:12px">
+<select id="fa" aria-label="Action"><option value="allow">ALLOW</option><option value="deny">DENY</option></select>
+<select id="fp" aria-label="Protocol"><option>tcp</option><option>udp</option><option>icmp</option><option>any</option></select>
+<select id="fs" aria-label="Source"></select>
+<select id="fd" aria-label="Destination"></select>
+<select id="fo" aria-label="Port"></select>
+<button class="btn p" id="add">Add rule</button>
+</div>
+<div id="solbox" class="hide" style="margin-top:14px"></div></div>
+<div class="panel"><h2>Topology</h2>
+<p class="tag">Green lines are traffic the level wants allowed. Red lines are traffic it wants blocked. A line that crosses the firewall is allowed by your rules right now. A red line that stops with an X is blocked right now. A green arrow at the firewall means traffic that should be allowed is still being blocked, and the green arrow on the far side shows the device it should reach. A dashed line means your rules do not match what the level wants yet. Click a test packet below to highlight its path.</p>
+<div id="btopo" class="topo"></div><p id="btcap" class="mono"></p></div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Test traffic</h2><span id="chances" class="mono"></span><button class="btn" id="run">Run test</button></div>
+<div class="scroll"><table id="tests"></table></div>
+<div id="bfb"></div>
+</div>
+</section>
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><h2 id="mt">Reset all progress?</h2><p>This clears every rule you wrote and every score in Build. It cannot be undone.</p><div class="row"><button class="btn" id="mcancel">Keep my progress</button><button class="btn d" id="mgo">Reset everything</button></div></div></div>
+<div id="hmodal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="box"><h2 id="ht">Leave Firewall Rules Practice?</h2><p>Your rules and scores are not saved, so closing or refreshing this tab loses them. Home opens in a new tab, so this lab stays open here.</p><div class="row"><button class="btn" id="hcancel">Stay here</button><a class="btn d" id="hgo" href="https://cybit-prof.github.io" target="_blank" rel="noopener" style="text-decoration:none">Go home</a></div></div></div>
+<div id="dmodal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="box"><h2 id="dt">Restart Drill?</h2><p>Your score and streak for this round will be lost, and you will start again with a new rule list and new packets.</p><div class="row"><button class="btn" id="dcancel">Keep playing</button><button class="btn d" id="dgo">Restart Drill</button></div></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const ip2n=s=>s.split('.').reduce((a,b)=>a*256+ +b,0);
+function inNet(ip,n){if(n==='any')return true;if(!n.includes('/'))return ip===n;const[b,m]=n.split('/');const z=2**(32-m);return Math.floor(ip2n(ip)/z)===Math.floor(ip2n(b)/z)}
+function match(r,p){return inNet(p.src,r.src)&&inNet(p.dst,r.dst)&&(r.proto==='any'||r.proto===p.proto)&&(r.port==='any'||(p.port!=null&&+r.port===p.port))}
+function evalRules(rules,p){for(let i=0;i<rules.length;i++)if(match(rules[i],p))return{i,action:rules[i].action};return{i:-1,action:'deny'}}
+const R=(action,proto,src,dst,port)=>({action,proto,src,dst,port});
+
+/* hosts and zones */
+const HOSTS=[
+ ['198.51.100.25','Remote user','I','pc'],['203.0.113.66','Unknown host','I','pc'],['198.51.100.80','Public website','I','srv'],
+ ['172.16.10.10','Web server','D','srv','192.0.2.10'],['172.16.10.25','Mail relay','D','srv','192.0.2.25'],
+ ['10.10.0.21','User PC','L','pc'],['10.10.0.50','Admin PC','L','pc'],
+ ['10.20.0.20','Database','S','srv'],['10.20.0.30','File server','S','srv']];
+const HN=Object.fromEntries(HOSTS.map(h=>[h[0],h]));
+const LBL={...Object.fromEntries(HOSTS.map(h=>[h[0],h[1]])),'172.16.10.0/24':'DMZ','10.10.0.0/24':'LAN','10.20.0.0/24':'DATA'};
+const zoneOf=ip=>HN[ip][2];
+const nm=ip=>LBL[ip]?`${ip} (${LBL[ip]})`:ip;
+const cell=v=>LBL[v]?`${v} <span class="tag">${LBL[v]}</span>`:v;
+const rowHtml=(r,i,hit)=>`<tr class="${hit===i?'hit':''}"><td>${i+1}</td><td class="${r.action}">${r.action.toUpperCase()}</td><td>${r.proto}</td><td>${cell(r.src)}</td><td>${cell(r.dst)}</td><td>${r.port}</td></tr>`;
+const head='<tr><th>#</th><th>Action</th><th>Protocol</th><th>Source</th><th>Destination</th><th>Port</th></tr>';
+const pk=p=>`${p.proto} from ${nm(p.src)} to ${nm(p.dst)}${p.port!=null?' port '+p.port:''}`;
+
+/* topology */
+const ZN={I:{n:'Internet',s:'untrust',c:'--zi',x:20,y:40,w:245,h:400},D:{n:'DMZ',s:'screened subnet',c:'--zd',x:678,y:30,w:240,h:125},L:{n:'LAN',s:'users',c:'--zl',x:678,y:175,w:240,h:125},S:{n:'DATA',s:'servers',c:'--zs',x:678,y:320,w:240,h:125}};
+const CARD={},cnt={},ZY={D:96,L:240,S:385},FY={I:240,D:205,L:240,S:275};
+HOSTS.forEach(h=>{const z=h[2],k=cnt[z]=cnt[z]||0;cnt[z]++;CARD[h[0]]=z==='I'?{x:87,cy:[128,241,340][k]}:{x:k?806:688,cy:ZY[z]}});
+function inPts(ip,off){
+ const z=zoneOf(ip),c=CARD[ip];
+ if(z==='I')return[[c.x+108,c.cy],[232+off,c.cy],[232+off,240+off],[385,240+off]];
+ if(z==='L')return[[678,240+off],[550,240+off]];
+ return[[678,ZY[z]+off],[610+off,ZY[z]+off],[610+off,FY[z]+off],[550,FY[z]+off]];
+}
+function topo(el,items,sel){
+ const id=el.id+'b',st='fill:var(--surf);stroke:var(--ink);stroke-width:1.5',H=70;
+ const ic=(t,cx,y)=>t==='pc'?`<rect x="${cx-10}" y="${y}" width="20" height="14" rx="2" style="${st}"/><path d="M${cx} ${y+14}v4m-5 0h10" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`:`<rect x="${cx-10}" y="${y}" width="20" height="8" rx="2" style="${st}"/><rect x="${cx-10}" y="${y+10}" width="20" height="8" rx="2" style="${st}"/><circle cx="${cx-6}" cy="${y+4}" r="1.2" style="fill:var(--ink)"/><circle cx="${cx-6}" cy="${y+14}" r="1.2" style="fill:var(--ink)"/>`;
+ const cur=sel!=null?items[sel]:null;
+ let s=`<svg viewBox="0 0 940 470" role="img" aria-label="Network topology: an edge firewall connecting the Internet, DMZ, LAN and DATA zones, showing which packets are allowed or denied"><defs><pattern id="${id}" width="48" height="24" patternUnits="userSpaceOnUse"><g style="fill:var(--brick)"><rect x="1" y="1" width="22" height="10" rx="1"/><rect x="25" y="1" width="22" height="10" rx="1"/><rect x="-11" y="13" width="22" height="10" rx="1"/><rect x="13" y="13" width="22" height="10" rx="1"/><rect x="37" y="13" width="22" height="10" rx="1"/></g></pattern></defs>`;
+ for(const k in ZN){const z=ZN[k];s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" style="fill:var(${z.c});fill-opacity:.1;stroke:var(${z.c});stroke-width:1.5"/><text x="${z.x+14}" y="${z.y+24}" font-size="14" font-weight="600" style="fill:var(${z.c})">${z.n}</text><text x="${z.x+z.w-12}" y="${z.y+23}" font-size="11" text-anchor="end" style="fill:var(--mute)">${z.s}</text>`}
+ const g='fill:none;stroke:var(--mute);stroke-width:5;opacity:.7';
+ s+=`<path d="M265 240H385M550 205H610V96H678M550 240H678M550 275H610V385H678" style="${g}"/>`;
+ [['eth1/1',305,230],['eth1/2',618,86],['eth1/3',612,230],['eth1/4',618,404]].forEach(l=>s+=`<text x="${l[1]}" y="${l[2]}" font-size="11" style="fill:var(--mute)">${l[0]}</text>`);
+ s+=`<rect x="385" y="180" width="165" height="120" rx="8" style="fill:var(--surf);stroke:var(--ink);stroke-width:2"/><rect x="398" y="192" width="139" height="96" fill="url(#${id})" style="stroke:none"/><text x="467" y="326" font-size="13" font-weight="600" text-anchor="middle">Edge firewall</text><text x="467" y="344" font-size="11" text-anchor="middle" style="fill:var(--mute)">Stateful</text><text x="467" y="360" font-size="11" text-anchor="middle" style="fill:var(--mute)">outside NAT 192.0.2.1</text>`;
+ HOSTS.forEach(h=>{
+  const c=CARD[h[0]],x=c.x,y=c.cy-35,cx=x+54;let ring='var(--line)',w=1.5,lab=null;
+  if(cur&&cur.p.src===h[0]){ring='var(--blue)';w=3;lab=['SOURCE','--blue']}
+  if(cur&&cur.p.dst===h[0]){ring='var(--ok)';w=3;lab=['DESTINATION','--ok']}
+  s+=`<rect x="${x}" y="${y}" width="108" height="${H}" rx="7" style="fill:var(--surf);stroke:${ring};stroke-width:${w}"/>${ic(h[3],cx,y+7)}<text x="${cx}" y="${y+42}" font-size="11" font-weight="600" text-anchor="middle">${h[1]}</text><text x="${cx}" y="${y+54}" font-size="9.5" text-anchor="middle">${h[0]}</text>${h[4]?`<text x="${cx}" y="${y+65}" font-size="9" text-anchor="middle" style="fill:var(--mute)">pub ${h[4]}</text>`:''}`;
+  if(lab)s+=`<text x="${cx}" y="${y+H+17}" font-size="9.5" font-weight="600" text-anchor="middle" style="fill:var(${lab[1]})">${lab[0]}</text>`;
+ });
+ const pt=a=>a.map(q=>q.join(' ')).join('L');
+ const parts=items.map((it,i)=>{
+  const p=it.p,a=it.r.action==='allow',mis=!!it.want&&it.want!==it.r.action,off=((i%5)-2)*4,c=(it.want||it.r.action)==='allow'?'var(--ok)':'var(--no)',on=sel==null||i===sel,op=on?(sel==null?.65:1):.15,w=on&&sel!=null?3.5:2;
+  const ln=d=>`<path d="M${d}" style="fill:none;stroke:${c};stroke-width:${w};opacity:${op};stroke-linejoin:round${mis?';stroke-dasharray:7 5':''}"/>`;
+  const AR=(x,y,d)=>`<polygon points="${d==='u'?`${x} ${y} ${x-5} ${y+8} ${x+5} ${y+8}`:`${x} ${y} ${x-8*d} ${y-5} ${x-8*d} ${y+5}`}" style="fill:${c};opacity:${op}"/>`;
+  const ins=inPts(p.src,off),outs=inPts(p.dst,off).reverse(),zd=zoneOf(p.dst),cd=CARD[p.dst],lo=outs[outs.length-1];
+  let tail=[],ar;
+  if(zd==='I')ar=AR(lo[0],lo[1],-1);
+  else if(cd.x===688){tail=[[688,cd.cy+off]];ar=AR(688,cd.cy+off,1)}
+  else{const yc=cd.cy+41+off/2;tail=[[683,lo[1]],[683,yc],[860,yc],[860,cd.cy+36]];ar=AR(860,cd.cy+36,'u')}
+  const exit=outs.concat(tail);
+  if(!a){const L=ins.length-1,sx=zoneOf(p.src)==='I'?-10:10;ins[L]=[ins[L][0]+sx,ins[L][1]];const e=ins[L];
+   if(it.want==='allow')return ln(pt(ins))+AR(e[0],e[1],zoneOf(p.src)==='I'?1:-1)+ln(pt(exit))+ar;
+   return ln(pt(ins))+`<path d="M${e[0]-6} ${e[1]-6}l12 12m0-12l-12 12" style="fill:none;stroke:${c};stroke-width:${w};opacity:${op}"/>`}
+  const A=ins[ins.length-1],B=outs[0],mx=A[0]===B[0]?(A[0]===550?505:430):467;
+  return ln(pt([...ins,[mx,A[1]],[mx,B[1]],...exit]))+ar;
+ });
+ if(sel!=null&&parts[sel])parts.push(parts.splice(sel,1)[0]);
+ el.innerHTML=s+parts.join('')+'</svg>';
+ return cur?`${pk(cur.p)}: ${cur.r.action.toUpperCase()}, ${cur.r.i<0?'no rule matched, default deny':'rule '+(cur.r.i+1)+' matched'}.${cur.want&&cur.want!==cur.r.action?' This level wants '+cur.want.toUpperCase()+'.':''}`:'';
+}
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['learn','drill','build'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));
+ if(b.dataset.t==='drill'&&!D.started)startDrill();
+});
+
+/* drill */
+const SETS=[
+ [R('allow','tcp','any','172.16.10.10',443),R('allow','tcp','10.10.0.50','10.20.0.0/24',22),R('deny','any','any','any','any')],
+ [R('deny','any','203.0.113.66','any','any'),R('allow','tcp','any','172.16.10.10',80),R('allow','tcp','any','172.16.10.25',25)],
+ [R('allow','tcp','any','172.16.10.10',443),R('deny','tcp','203.0.113.66','172.16.10.10',443),R('allow','tcp','10.10.0.0/24','10.20.0.30',445)],
+ [R('deny','icmp','any','any','any'),R('allow','any','10.10.0.0/24','172.16.10.0/24','any'),R('allow','tcp','any','172.16.10.10',80)]
+];
+const SVC=[['tcp',22],['tcp',25],['tcp',80],['tcp',443],['tcp',445],['tcp',3306],['udp',53],['icmp',null],['tcp',3389]];
+const D={started:false};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function startDrill(){
+ D.started=true;D.n=0;D.score=0;D.streak=0;D.rules=pick(SETS);D.pkts=[];
+ while(D.pkts.length<8){const s=pick(HOSTS)[0],d=pick(HOSTS)[0],zs=zoneOf(s),zd=zoneOf(d);if(zs===zd||(zs==='I'&&zd==='I'))continue;const[pr,po]=pick(SVC);D.pkts.push({src:s,dst:d,proto:pr,port:po})}
+ $('#dend').classList.add('hide');$('#dbtns').classList.remove('hide');
+ nextQ();
+}
+function nextQ(){
+ const p=D.pkts[D.n];D.locked=false;
+ $('#dn').textContent=D.n+1;$('#ds').textContent=D.score;$('#dk').textContent=D.streak;
+ $('#dpkt').textContent=pk(p);$('#dpkt').style.animation='none';void $('#dpkt').offsetWidth;$('#dpkt').style.animation='';
+ $('#dstamp').innerHTML='';$('#dfb').innerHTML='';topo($('#dtopo'),[],null);
+ $('#drules').innerHTML=head+D.rules.map((r,i)=>rowHtml(r,i,-2)).join('');
+}
+$('#dbtns').onclick=e=>{
+ const a=e.target.dataset.a;if(!a||D.locked)return;D.locked=true;
+ const p=D.pkts[D.n],res=evalRules(D.rules,p),ok=a===res.action;
+ if(ok){D.score++;D.streak++}else D.streak=0;
+ $('#ds').textContent=D.score;$('#dk').textContent=D.streak;
+ $('#drules').innerHTML=head+D.rules.map((r,i)=>rowHtml(r,i,res.i)).join('');
+ $('#dstamp').innerHTML=`<div class="stamp ${res.action}">${res.action.toUpperCase()}</div>`;
+ const why=res.i<0?'No rule matched, so default deny applies.':`Rule ${res.i+1} is the first match, so it decides. Later rules are never checked.`;
+ const last=D.n===7;
+ $('#dfb').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> ${why}</div><button class="btn p" id="nx">${last?'See results':'Next packet'}</button>`;
+ topo($('#dtopo'),[{p,r:res}],0);
+ $('#nx').focus();
+ $('#nx').onclick=()=>{if(last)endDrill();else{D.n++;nextQ()}};
+};
+function endDrill(){
+ $('#dfb').innerHTML='';topo($('#dtopo'),[],null);$('#dbtns').classList.add('hide');$('#dstamp').innerHTML='';
+ const m=D.score>=7?'Sharp. You read rule lists like a pro.':D.score>=5?'Solid. Watch the rule order on the trickier ones.':'Keep going. Remember: top to bottom, first match wins.';
+ $('#dend').classList.remove('hide');
+ $('#dend').innerHTML=`<h2>${D.score} of 8 correct</h2><p>${m}</p><button class="btn p" id="again">New round</button>`;
+ $('#again').onclick=startDrill;
+}
+
+/* build */
+const opt=v=>`<option value="${v}">${v}${LBL[v]?' '+LBL[v]:''}</option>`;
+$('#fs').innerHTML=['any','198.51.100.25','203.0.113.66','10.10.0.0/24','10.10.0.21','10.10.0.50','172.16.10.0/24','172.16.10.10','10.20.0.0/24'].map(opt).join('');
+$('#fd').innerHTML=['any','172.16.10.0/24','172.16.10.10','172.16.10.25','10.10.0.0/24','10.20.0.0/24','10.20.0.20','10.20.0.30'].map(opt).join('');
+$('#fo').innerHTML=['any',22,25,53,80,143,443,445,3306,3389,8080].map(opt).join('');
+const [RU,UH,WEB,MAIL,UPC,APC,DB,FS]=['198.51.100.25','203.0.113.66','172.16.10.10','172.16.10.25','10.10.0.21','10.10.0.50','10.20.0.20','10.20.0.30'];
+const T=(src,dst,proto,port,want)=>({src,dst,proto,port,want});
+const LEVELS=[
+ {t:'Level 1: Open the shop',b:'Your public website runs on the Web server (172.16.10.10). Allow visitors from anywhere to reach it on HTTP and HTTPS. Nothing else should get in.',
+  tests:[T(RU,WEB,'tcp',443,'allow'),T(UH,WEB,'tcp',80,'allow'),T(RU,WEB,'tcp',22,'deny'),T(UH,MAIL,'tcp',443,'deny'),T(RU,DB,'tcp',3306,'deny'),T(RU,WEB,'icmp',null,'deny')]},
+ {t:'Level 2: Admin only',b:'Serve HTTPS on the Web server to everyone. Allow SSH to the Web server only from the Admin PC (10.10.0.50). Block everything else.',
+  tests:[T(RU,WEB,'tcp',443,'allow'),T(UPC,WEB,'tcp',443,'allow'),T(APC,WEB,'tcp',22,'allow'),T(UPC,WEB,'tcp',22,'deny'),T(RU,WEB,'tcp',22,'deny'),T(APC,MAIL,'tcp',22,'deny')]},
+ {t:'Level 3: Ban the unknown host',b:'The Unknown host (203.0.113.66) has been probing you. Block it completely, even on HTTPS. Everyone else may use HTTPS on the Web server, and the Admin PC may use SSH to it. Order matters.',
+  tests:[T(UH,WEB,'tcp',443,'deny'),T(UH,WEB,'tcp',22,'deny'),T(RU,WEB,'tcp',443,'allow'),T(APC,WEB,'tcp',22,'allow'),T(RU,WEB,'tcp',22,'deny'),T(UH,MAIL,'tcp',25,'deny')]},
+ {t:'Level 4: Mail relay',b:'Allow SMTP to the Mail relay (172.16.10.25) from anywhere. Allow IMAP to the Mail relay only from the LAN (10.10.0.0/24). Block the rest.',
+  tests:[T(RU,MAIL,'tcp',25,'allow'),T(UH,MAIL,'tcp',25,'allow'),T(UPC,MAIL,'tcp',143,'allow'),T(APC,MAIL,'tcp',143,'allow'),T(RU,MAIL,'tcp',143,'deny'),T(UPC,WEB,'tcp',25,'deny'),T(RU,MAIL,'tcp',22,'deny')]},
+ {t:'Level 5: Guard the database',b:'Only the Web server may reach MySQL on the Database (10.20.0.20). The Admin PC may use SSH to the Database. Block the rest, including pings.',
+  tests:[T(WEB,DB,'tcp',3306,'allow'),T(RU,DB,'tcp',3306,'deny'),T(UPC,DB,'tcp',3306,'deny'),T(APC,DB,'tcp',22,'allow'),T(UPC,DB,'tcp',22,'deny'),T(APC,DB,'icmp',null,'deny'),T(WEB,FS,'tcp',3306,'deny')]},
+ {t:'Level 6: File sharing',b:'Allow SMB to the File server (10.20.0.30) only from the LAN (10.10.0.0/24). SMB must be blocked from the DMZ, the Internet and to every other server.',
+  tests:[T(UPC,FS,'tcp',445,'allow'),T(APC,FS,'tcp',445,'allow'),T(WEB,FS,'tcp',445,'deny'),T(RU,FS,'tcp',445,'deny'),T(UPC,DB,'tcp',445,'deny'),T(UPC,FS,'tcp',22,'deny')]},
+ {t:'Level 7: One exception',b:'The LAN (10.10.0.0/24) may reach the whole DMZ (172.16.10.0/24) on any port, except the User PC (10.10.0.21), which must not reach the DMZ at all. Block the rest. Specific rules go before broad ones.',
+  tests:[T(APC,WEB,'tcp',22,'allow'),T(APC,MAIL,'tcp',25,'allow'),T(UPC,WEB,'tcp',443,'deny'),T(UPC,MAIL,'tcp',143,'deny'),T(APC,DB,'tcp',22,'deny'),T(RU,WEB,'tcp',443,'deny')]},
+ {t:'Level 8: No remote desktop',b:'The Admin PC may use any protocol and port to reach the DATA zone (10.20.0.0/24), with one exception: nobody may use Remote Desktop, not even the Admin PC. Block the rest.',
+  tests:[T(APC,DB,'tcp',22,'allow'),T(APC,FS,'tcp',445,'allow'),T(APC,FS,'tcp',3389,'deny'),T(UPC,FS,'tcp',3389,'deny'),T(UPC,FS,'tcp',445,'deny'),T(RU,DB,'tcp',3306,'deny')]},
+ {t:'Level 9: Web talks to database',b:'The Web server may reach MySQL on the Database, and nothing else in DATA. The public may use HTTPS on the Web server. An admin panel on the Web server, which runs on the alternate HTTP port, is for the LAN (10.10.0.0/24) only.',
+  tests:[T(WEB,DB,'tcp',3306,'allow'),T(WEB,FS,'tcp',3306,'deny'),T(RU,DB,'tcp',3306,'deny'),T(RU,WEB,'tcp',443,'allow'),T(UPC,WEB,'tcp',8080,'allow'),T(RU,WEB,'tcp',8080,'deny'),T(WEB,DB,'tcp',22,'deny')]},
+ {t:'Level 10: Final exam',b:'Block the Unknown host completely. The public may use HTTPS on the Web server and SMTP on the Mail relay. The Admin PC may use SSH to the DMZ and DATA zones. The Web server may reach MySQL on the Database. The LAN may use SMB on the File server. Block the rest.',
+  tests:[T(UH,WEB,'tcp',443,'deny'),T(UH,MAIL,'tcp',25,'deny'),T(RU,WEB,'tcp',443,'allow'),T(RU,MAIL,'tcp',25,'allow'),T(RU,DB,'tcp',3306,'deny'),T(APC,WEB,'tcp',22,'allow'),T(APC,DB,'tcp',22,'allow'),T(UPC,DB,'tcp',22,'deny'),T(WEB,DB,'tcp',3306,'allow'),T(UPC,FS,'tcp',445,'allow'),T(RU,FS,'tcp',445,'deny')]}
+];
+const LAN='10.10.0.0/24',DMZ='172.16.10.0/24',DATA='10.20.0.0/24';
+const SOL=[
+ [R('allow','tcp','any',WEB,80),R('allow','tcp','any',WEB,443)],
+ [R('allow','tcp','any',WEB,443),R('allow','tcp',APC,WEB,22)],
+ [R('deny','any',UH,'any','any'),R('allow','tcp','any',WEB,443),R('allow','tcp',APC,WEB,22)],
+ [R('allow','tcp','any',MAIL,25),R('allow','tcp',LAN,MAIL,143)],
+ [R('allow','tcp',WEB,DB,3306),R('allow','tcp',APC,DB,22)],
+ [R('allow','tcp',LAN,FS,445)],
+ [R('deny','any',UPC,DMZ,'any'),R('allow','any',LAN,DMZ,'any')],
+ [R('deny','tcp','any','any',3389),R('allow','any',APC,DATA,'any')],
+ [R('allow','tcp',WEB,DB,3306),R('allow','tcp','any',WEB,443),R('allow','tcp',LAN,WEB,8080)],
+ [R('deny','any',UH,'any','any'),R('allow','tcp','any',WEB,443),R('allow','tcp','any',MAIL,25),R('allow','tcp',APC,DMZ,22),R('allow','tcp',APC,DATA,22),R('allow','tcp',WEB,DB,3306),R('allow','tcp',LAN,FS,445)]
+];
+function drawSol(){
+ const b=$('#solbox'),show=B.locked[B.lv]&&B.best[B.lv]<100;b.classList.toggle('hide',!show);
+ if(show)b.innerHTML='<div class="fb bad"><b>Level locked.</b> You used both chances. Here is one correct rule list. Study it, then move to the next level.</div><div class="scroll"><table>'+head+SOL[B.lv].map((r,i)=>rowHtml(r,i,-2)).join('')+'</table></div>';
+}
+const B={sol:false,sel:0,lv:0,locked:LEVELS.map(()=>false),last:LEVELS.map(()=>null),msg:LEVELS.map(()=>''),pts:LEVELS.map(()=>0),tries:LEVELS.map(()=>0),rules:LEVELS.map(()=>[]),best:LEVELS.map(()=>-1)};
+function drawLevels(){
+ $('#lvs').innerHTML=LEVELS.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===B.lv}">${i+1}${B.best[i]===100?' ✓':B.locked[i]?' 🔒':''}<small>${B.pts[i]}</small></button>`).join('');
+ drawScore();
+}
+function drawScore(){
+ const t=B.pts.reduce((a,b)=>a+b,0),max=LEVELS.length*20,c=B.best.filter(x=>x===100).length;
+ $('#tot').textContent=t+' / '+max+' ('+Math.round(100*t/max)+'%)';
+ $('#rank').textContent=(t>=160?'Firewall architect':t>=110?'Network defender':t>=55?'Rule writer':'Apprentice')+', '+c+' of '+LEVELS.length+' levels cleared';
+}
+$('#lvs').onclick=e=>{const l=e.target.dataset.l;if(l==null)return;B.lv=+l;B.sel=0;B.sol=false;drawLevels();drawBuild()};
+function drawBuild(res){
+ if(!res&&B.locked[B.lv])res=B.last[B.lv];
+ B.res=res||null;
+ drawSol();
+ const lk=!!B.locked[B.lv];
+ $('#brules').classList.toggle('locked',lk);
+ ['add','run','fa','fp','fs','fd','fo'].forEach(k=>$('#'+k).disabled=lk);
+ $('#chances').textContent=lk?(B.best[B.lv]===100?'Complete':'Locked'):'Chance '+(B.tries[B.lv]+1)+' of 2';
+ const L=LEVELS[B.lv],rs=B.rules[B.lv];
+ $('#ltitle').textContent=L.t;$('#lbrief').textContent=L.b;
+ $('#brules').innerHTML=head.replace('</tr>','<th></th></tr>')+(rs.length?rs.map((r,i)=>rowHtml(r,i,-2).replace(/<\/tr>$/,`<td><button class="btn mini" data-u="${i}" aria-label="Move rule ${i+1} up">↑</button> <button class="btn mini" data-d="${i}" aria-label="Move rule ${i+1} down">↓</button> <button class="btn mini" data-x="${i}" aria-label="Delete rule ${i+1}">✕</button></td></tr>`)).join(''):'<tr><td colspan="7">No rules yet. Everything is denied.</td></tr>')+(rs.length?'<tr><td>·</td><td class="deny">DENY</td><td>any</td><td>any</td><td>any</td><td>any</td><td class="tag">implicit default</td></tr>':'');
+ $('#tests').innerHTML='<tr><th>Packet</th><th>Should be</th><th>Result</th></tr>'+L.tests.map((t,k)=>{
+  let r='';if(res){const x=res[k];r=`<span class="${x.ok?'allow':'deny'}">${x.ok?'✓':'✗'} ${x.action}</span> <span class="tag">${x.i<0?'default':'rule '+(x.i+1)}</span>`}
+  return`<tr class="${k===B.sel?'hit':''}"><td><button class="lnk" data-k="${k}">${pk(t)}</button></td><td class="${t.want}">${t.want}</td><td>${r||'—'}</td></tr>`}).join('');
+ if(!res)$('#bfb').innerHTML='';else if(B.locked[B.lv])$('#bfb').innerHTML=B.msg[B.lv];
+ $('#btcap').textContent=topo($('#btopo'),L.tests.map(t=>({p:t,want:t.want,r:evalRules(rs,t)})),B.sel);
+}
+$('#tests').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;B.sel=+k;drawBuild(B.res)};
+$('#brules').onclick=e=>{
+ if(B.locked[B.lv])return;
+ const rs=B.rules[B.lv],t=e.target,g=k=>t.dataset[k];
+ if(g('x')!=null)rs.splice(+g('x'),1);
+ else if(g('u')!=null&&+g('u')>0){const i=+g('u');[rs[i-1],rs[i]]=[rs[i],rs[i-1]]}
+ else if(g('d')!=null&&+g('d')<rs.length-1){const i=+g('d');[rs[i+1],rs[i]]=[rs[i],rs[i+1]]}
+ else return;
+ drawBuild();
+};
+$('#add').onclick=()=>{if(B.locked[B.lv])return;B.rules[B.lv].push(R($('#fa').value,$('#fp').value,$('#fs').value,$('#fd').value,$('#fo').value));drawBuild()};
+$('#run').onclick=()=>{
+ if(B.locked[B.lv])return;
+ const L=LEVELS[B.lv],rs=B.rules[B.lv];
+ const res=L.tests.map(t=>{const x=evalRules(rs,t);return{...x,ok:x.action===t.want}});
+ const n=res.filter(x=>x.ok).length,pct=Math.round(100*n/res.length);
+ B.best[B.lv]=Math.max(B.best[B.lv],pct);
+ B.tries[B.lv]++;
+ const acc=Math.round(pct*16/100),bonus=pct===100?([4,2][B.tries[B.lv]-1]||0):0,pts=acc+bonus;
+ B.pts[B.lv]=Math.max(B.pts[B.lv],pts);
+ const bad=res.findIndex(x=>!x.ok);
+ let msg;
+ if(pct===100){msg=`<div class="fb good"><b>Level cleared.</b> All ${n} packets handled correctly with ${rs.length} rule${rs.length===1?'':'s'}. <b>${pts} points</b> (${acc} for accuracy${bonus?`, +${bonus} for clearing it in ${B.tries[B.lv]} ${B.tries[B.lv]===1?'run':'runs'}`:''}).${B.lv<LEVELS.length-1?' Pick the next level above.':' You finished every level.'}</div>`}
+ else{const t=L.tests[bad],x=res[bad];B.sel=bad;msg=`<div class="fb bad"><b>${n} of ${res.length} correct (${pts} points).</b> The packet “${pk(t)}” should be ${t.want}ed but was ${x.action}ed${x.i<0?' by the default rule. Is anything allowing it?':` by rule ${x.i+1}. Check that rule and the order above it.`}</div>`}
+ const ex=pct===100?' This level is complete and locked.':B.tries[B.lv]>=2?' Both chances used. The level is locked and the correct rules are shown below.':' You have 1 chance left, so check your rules before running again.';
+ msg=msg.replace(/<\/div>$/,ex+'</div>');
+ if(pct===100||B.tries[B.lv]>=2)B.locked[B.lv]=true;
+ B.last[B.lv]=res;B.msg[B.lv]=msg;
+ drawBuild(res);$('#bfb').innerHTML=msg;drawLevels();
+};
+const modal=$('#modal');
+$('#reset').onclick=()=>{modal.classList.remove('hide');$('#mcancel').focus()};
+$('#mcancel').onclick=()=>{modal.classList.add('hide');$('#reset').focus()};
+$('#mgo').onclick=()=>{B.lv=0;B.sel=0;B.rules=LEVELS.map(()=>[]);B.best=LEVELS.map(()=>-1);B.pts=LEVELS.map(()=>0);B.tries=LEVELS.map(()=>0);B.locked=LEVELS.map(()=>false);B.last=LEVELS.map(()=>null);B.msg=LEVELS.map(()=>'');modal.classList.add('hide');drawLevels();drawBuild();$('#reset').focus()};
+const hm=$('#hmodal');
+$('#home').onclick=e=>{e.preventDefault();hm.classList.remove('hide');$('#hcancel').focus()};
+$('#hcancel').onclick=()=>{hm.classList.add('hide');$('#home').focus()};
+$('#hgo').onclick=()=>hm.classList.add('hide');
+const root=document.documentElement,tb=$('#theme');
+function setTheme(t,save){root.dataset.theme=t;tb.textContent=t==='dark'?'☀ Light':'☾ Dark';tb.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' theme');if(save)try{localStorage.setItem('fw-theme',t)}catch(e){}}
+let savedTheme=null;try{savedTheme=localStorage.getItem('fw-theme')}catch(e){}
+setTheme(savedTheme||'dark');
+tb.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark',true);
+const dm=$('#dmodal');
+$('#dreset').onclick=()=>{dm.classList.remove('hide');$('#dcancel').focus()};
+$('#dcancel').onclick=()=>{dm.classList.add('hide');$('#dreset').focus()};
+$('#dgo').onclick=()=>{dm.classList.add('hide');startDrill();$('#dreset').focus()};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!modal.classList.contains('hide'))$('#mcancel').click();if(!hm.classList.contains('hide'))$('#hcancel').click();if(!dm.classList.contains('hide'))$('#dcancel').click()});
+drawLevels();drawBuild();
+</script>
+</body>
+</html>
+
+</body></html>
